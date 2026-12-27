@@ -524,7 +524,9 @@ describe("findFfBinary", () => {
     function onlyTempFiles() {
       vi.doMock("node:fs", async (importOriginal) => {
         const fs = await importOriginal<typeof import("node:fs")>();
-        const inTemp = (candidate: PathLike) => String(candidate).startsWith(tmpdir());
+        // The test folders are real paths, and macOS's tmpdir() is a link: /var/folders is /private/var/folders.
+        const tempRoot = fs.realpathSync(tmpdir());
+        const inTemp = (candidate: PathLike) => String(candidate).startsWith(tempRoot);
         const missing = () => Object.assign(new Error("ENOENT"), { code: "ENOENT" });
         const overrides = {
           existsSync: (candidate: PathLike) => inTemp(candidate) && fs.existsSync(candidate),

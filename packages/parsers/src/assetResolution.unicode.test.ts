@@ -1,4 +1,4 @@
-import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
@@ -17,6 +17,19 @@ const SONG_NFC = "Canción.mp3".normalize("NFC");
 const SONG_NFD = "Canción.mp3".normalize("NFD");
 const FOLDER_NFD = "Música".normalize("NFD");
 
+// APFS and HFS+ open a name in any Unicode form (and, by default, any case), so there the name as written
+// already opens the file and no other spelling is looked up. Tests that expect the disk's spelling need exact names.
+const namesAreExact = (() => {
+  const dir = mkdtempSync(join(tmpdir(), "hf-unicode-probe-"));
+  try {
+    writeFileSync(join(dir, SONG_NFD), "");
+    return !existsSync(join(dir, SONG_NFC));
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+})();
+const onExactNames = it.runIf(namesAreExact);
+
 const projects: string[] = [];
 afterEach(() => {
   for (const dir of projects.splice(0)) rmSync(dir, { recursive: true, force: true });
@@ -34,7 +47,7 @@ function project(files: string[]): string {
 }
 
 describe("a media src and its file named in different Unicode forms", () => {
-  it.each([
+  onExactNames.each([
     { disk: "NFD", src: "NFC", file: SONG_NFD, written: SONG_NFC },
     { disk: "NFC", src: "NFD", file: SONG_NFC, written: SONG_NFD },
   ])("finds a file named in $disk from a src written in $src", ({ file, written }) => {
@@ -43,7 +56,7 @@ describe("a media src and its file named in different Unicode forms", () => {
     expect(resolveCompositionSrc(dir, encodeURI(written))).toBe(join(dir, file));
   });
 
-  it.each([
+  onExactNames.each([
     { name: "a ligature", disk: "ﬁlmación.mp3", written: "filmación.mp3" },
     { name: "fullwidth letters", disk: "ｃａｎｃｉóｎ.mp3", written: "canción.mp3" },
   ])("matches canonical forms only, never $name that NFKC would fold", ({ disk, written }) => {
@@ -60,7 +73,7 @@ describe("a media src and its file named in different Unicode forms", () => {
     expect(projectAssetExists(dir)(`scenes/${SONG_NFC}`)).toBe(false);
   });
 
-  it("finds it inside a folder whose name differs in form too", () => {
+  onExactNames("finds it inside a folder whose name differs in form too", () => {
     const dir = project([`${FOLDER_NFD}/${SONG_NFD}`]);
     const written = `${"Música".normalize("NFC")}/${SONG_NFC}`;
     expect(resolveCompositionSrc(dir, written)).toBe(join(dir, FOLDER_NFD, SONG_NFD));
@@ -81,7 +94,7 @@ describe("a media src and its file named in different Unicode forms", () => {
 });
 
 describe("asset checks for a file named in another Unicode form", () => {
-  it("counts it as present and resolves it where it is", () => {
+  onExactNames("counts it as present and resolves it where it is", () => {
     const dir = project([SONG_NFD]);
     expect(projectAssetExists(dir)(SONG_NFC)).toBe(true);
     expect(resolveExistingLocalAsset(dir, encodeURI(SONG_NFC))).toEqual({
@@ -93,7 +106,7 @@ describe("asset checks for a file named in another Unicode form", () => {
 });
 
 describe("render media resolution for a file named in another Unicode form", () => {
-  it.each([
+  onExactNames.each([
     { link: "as typed", src: (name: string) => name },
     { link: "percent-encoded", src: (name: string) => encodeURI(name) },
   ])("finds an NFD audio and video file from NFC links $link", ({ src }) => {
@@ -107,7 +120,7 @@ describe("render media resolution for a file named in another Unicode form", () 
 });
 
 describe("a link inside a sub-composition to a sibling named in another Unicode form", () => {
-  it("resolves to the sibling, where a plain existence probe missed it", () => {
+  onExactNames("resolves to the sibling, where a plain existence probe missed it", () => {
     const dir = project([`compositions/${SONG_NFD}`]);
     expect(resolveAuthoredAssetFile(dir, "compositions/scene.html", SONG_NFC)).toBe(
       join(dir, "compositions", SONG_NFD),
@@ -122,7 +135,7 @@ describe("a link inside a sub-composition to a sibling named in another Unicode 
 });
 
 describe("a render file under the compiled folder named in another Unicode form", () => {
-  it("is found under the compiled folder, not the project", () => {
+  onExactNames("is found under the compiled folder, not the project", () => {
     const dir = project([`compiled/${SONG_NFD}`]);
     expect(resolveProjectRelativeSrc(SONG_NFC, join(dir, "src"), join(dir, "compiled"))).toBe(
       join(dir, "compiled", SONG_NFD),
