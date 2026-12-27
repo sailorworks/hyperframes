@@ -3745,7 +3745,7 @@ Render parameters mirror local `hyperframes render` where they overlap:
 
 | Flag                   | Default                     | Description                                                                                                                                     |
 | ---------------------- | --------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| `--fps`                | `30`                        | Integer, 1–240                                                                                                                                  |
+| `--fps`                | root `data-fps`, else `30`  | Integer, 1–240. Without it, a local project renders at its root composition's `data-fps` when that is a whole number |
 | `--quality`            | `standard`                  | `draft`, `standard`, or `high`                                                                                                                  |
 | `--format`             | `mp4`                       | `mp4`, `webm`, or `mov`                                                                                                                         |
 | `--resolution`         | `1080p`                     | `1080p` or `4k`. 4k bills at 1.5×.                                                                       |
@@ -3887,7 +3887,7 @@ And these drive `render` and `render-batch`:
 | `--width`, `--height`   | required                            | Render dimensions in pixels                                                                                       |
 | `--site-id`             | content hash                        | Reuse an uploaded site instead of uploading again                                                                  |
 | `--include-outside-files` | off                               | Upload the files a link brings in from outside the project folder. Without it they are left out and named         |
-| `--fps`                 | `30`                                | `24`, `25`, `30`, or `60`                                                                                         |
+| `--fps`                 | root `data-fps`, else `30`          | `24`, `25`, `30`, or `60`. Without it, the `data-fps` of the project's `index.html` is used when it is one of these; any other declared rate falls back to `30` with a warning |
 | `--format`              | `mp4`                               | `mp4`, `mov`, `webm`, or `png-sequence`                                                                           |
 | `--codec`               | `h264`                              | `h264` or `h265`, MP4 only                                                                                        |
 | `--quality`             | `standard`                          | `draft`, `standard`, or `high`                                                                                    |
