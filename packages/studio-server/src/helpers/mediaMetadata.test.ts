@@ -140,13 +140,13 @@ describe("probeMediaMetadata", () => {
     expect(audioFile).not.toHaveProperty("hasAudio");
   });
 
-  it("reads a flac file as audio", async () => {
-    const flac = await probeMediaMetadata("/tmp/music.flac", () => ({
+  it.each(["/tmp/music.flac", "/tmp/voice.opus"])("reads %s as audio", async (path) => {
+    const audio = await probeMediaMetadata(path, () => ({
       status: 0,
       stdout: "{}",
       stderr: "",
     }));
-    expect(flac.kind).toBe("audio");
+    expect(audio.kind).toBe("audio");
   });
 
   it("reads the size, bit depth and bitrate a lighter copy is judged by", async () => {

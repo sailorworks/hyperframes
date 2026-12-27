@@ -8,6 +8,8 @@ describe("media types", () => {
     ["assets/Take 2.M4V", "video"],
     ["song.flac", "audio"],
     ["voice.FLAC", "audio"],
+    ["narration.opus", "audio"],
+    ["music/Theme.OPUS", "audio"],
     ["clip.mp4", "video"],
     ["music.mp3", "audio"],
     ["still.png", "image"],

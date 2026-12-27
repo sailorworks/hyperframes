@@ -7,7 +7,7 @@ import { decodableAudioStream, type FfprobeStreamCodec } from "@hyperframes/pars
 import { mediaInputArgs } from "./mediaExtensions.js";
 
 const VIDEO_EXT = /\.(mp4|webm|mov|mkv|avi|m4v|mxf|mts|m2ts|ts)$/i;
-const AUDIO_EXT = /\.(mp3|wav|ogg|m4a|aac|flac)$/i;
+const AUDIO_EXT = /\.(mp3|wav|ogg|opus|m4a|aac|flac)$/i;
 
 type FfprobeRunner = (
   command: string,

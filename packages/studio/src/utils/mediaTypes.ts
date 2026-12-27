@@ -1,6 +1,6 @@
 const IMAGE_EXTS = ["jpg", "jpeg", "png", "gif", "webp", "avif", "svg", "ico"];
 const VIDEO_EXTS = ["mp4", "webm", "mov", "m4v"];
-const AUDIO_EXTS = ["mp3", "wav", "ogg", "m4a", "aac", "flac"];
+const AUDIO_EXTS = ["mp3", "wav", "ogg", "opus", "m4a", "aac", "flac"];
 
 function extensionPattern(extensions: readonly string[]): RegExp {
   return new RegExp(`\\.(${extensions.join("|")})$`, "i");

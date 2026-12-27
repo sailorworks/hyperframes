@@ -38,7 +38,7 @@ describe("validateUploadedMedia", () => {
     ).toEqual({ ok: false, reason: "no supported video stream found" });
   });
 
-  it.each(["/tmp/test.flac", "/tmp/test.m4v"])(
+  it.each(["/tmp/test.flac", "/tmp/test.opus", "/tmp/test.m4v"])(
     "probes %s instead of passing it through",
     (path) => {
       expect(
